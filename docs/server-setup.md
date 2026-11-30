@@ -106,3 +106,63 @@ location /app/ {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 ```
+
+## 10. Ansible
+
+### Расположение проекта: в WSL2 - ~/-devops-course-2026;
+
+### Узлы:
+- управляющий узел: WSL с Ansible, адрес - 127.0.0.1;
+- управляемый узел: чистая Ubuntu Server 24.04 на VM, адрес - 192.168.56.102; 
+
+### Inventory:
+- bootstrap.ini — первичный запуск от student с --ask-pass и --ask-become-pass;
+- prod.ini — последующие запуски от devops по ключу, без интерактивного ввода.
+
+### Учётные записи:
+- bootstrap - student по паролю;
+- prod - devops по ключу ~/.ssh/devops_vm. 
+
+### Роли:
+
+| Роль | Ответственность |
+|---|---|
+| `base` | Проверка ОС, базовые пакеты, официальный репозиторий Docker, служба Docker |
+| `ssh` | Пользователь `devops`, SSH-ключ, sudo, hardening SSH, UFW |
+| `nginx` | Пакет Nginx, reverse proxy, активация ресурса, проверка конфигурации |
+| `app` | Загрузка образа, контейнер, проверка `/health` |
+
+### Адрес образа GHCR:
+
+```
+ghcr.io/ksenia-zh13579/devops-ci-app
+```
+
+### Полный SHA:
+
+```
+ad68328ddd5e4f14b602986ed0001518f6a21fc7
+```
+
+Порт контейнера: 22. 
+Health endpoint: http://192.168.56.102/health.
+
+### Команды запуска:
+
+Первичный запуск:
+
+```bash
+ansible-playbook -i inventory/bootstrap.ini site.yml --ask-pass --ask-become-pass
+```
+
+Повторный запуск:
+
+```bash
+ansible-playbook site.yml
+```
+
+### Команда read-only аудита:
+
+```bash
+ansible-playbook verify.yml
+```
